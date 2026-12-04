@@ -5,25 +5,37 @@ on:
     branches: [develop]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+# An FTP upload is never cancelled halfway: a newer run waits for the running one (4 + 4 minutes at most).
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: false
+
 env:
-  NODE_VERSION: '24.x'
+  NODE_VERSION: "24.x"
 
 jobs:
   build-and-deploy:
     name: Build and deploy to All-Inkl (Development)
     runs-on: ubuntu-latest
+    timeout-minutes: 4
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Use Node.js ${{ env.NODE_VERSION }}
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
+          cache: npm
 
       - name: Install packages
         run: |
-          npm ci
+          npm ci --no-audit --no-fund
 
       - name: Build code
         run: |
@@ -32,10 +44,10 @@ jobs:
           VITE_API_URL: https://dev.api.dfx.swiss
 
       - name: Deploy to All-Inkl
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
           server: ${{ secrets.DEV_HOST }}
           username: ${{ secrets.DEV_USER }}
           password: ${{ secrets.DEV_PASSWORD }}
-          local-dir: './dist/'
-          server-dir: '/dev.verifycryptomessage.com/'
+          local-dir: "./dist/"
+          server-dir: "/dev.verifycryptomessage.com/"
