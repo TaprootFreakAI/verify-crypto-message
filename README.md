@@ -8,8 +8,9 @@ This is a single-page application (SPA) that allows users to verify signed crypt
 
 The GitHub Actions workflows run on GitHub-hosted runners only:
 
-- `pr.yml` (checks "Lint" and "Build"): every pull request into `develop` or `main` must pass both. They read no secret
-  and deploy nothing.
+- `pr.yml` (checks "Lint" and "Build"): every pull request into `develop` or `main` must pass both. They also run on
+  every push to `develop`, so the release pull request `develop` -> `main` has the checks on its head. They read no
+  secret and deploy nothing.
 - `dev.yml` / `prd.yml`: a push to `develop` / `main` (or `workflow_dispatch`) builds the app and uploads `dist/` by FTP
   to All-Inkl (dev.verifycryptomessage.com / verifycryptomessage.com).
 - `auto-release-pr.yaml`: a push to `develop` opens the release pull request `develop` -> `main` if none is open.
