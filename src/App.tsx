@@ -58,8 +58,8 @@ function App() {
       const response = await fetch(url);
       const responseJson = await response.json();
       setVerificationResult(responseJson.isValid);
-    } catch (error: any) {
-      setError(error.toString());
+    } catch (error) {
+      setError(String(error));
     }
   }
 
